@@ -6,26 +6,50 @@ from ..config import BOARD_N
 
 class Board:
     def __init__(self) -> None:
+        # 盤上: {(r, c): Piece}
         self.grid: Dict[Cell, Piece] = {}
 
     def reset(self) -> None:
         self.grid.clear()
 
     @staticmethod
-    def in_bounds(r: int, c: int) -> bool:
+    def in_bounds(cell_or_r, c=None) -> bool:
+        """
+        盤面内判定。呼び方どちらでもOK:
+          - Board.in_bounds(r, c)
+          - Board.in_bounds((r, c))
+        """
+        if c is None:
+            r, c = cell_or_r  # タプル想定
+        else:
+            r = cell_or_r
         return 0 <= r < BOARD_N and 0 <= c < BOARD_N
 
     @staticmethod
     def orth_neighbors(r: int, c: int) -> Iterable[Cell]:
         for dr, dc in [(-1,0), (1,0), (0,-1), (0,1)]:
-            nr, nc = r+dr, c+dc
+            nr, nc = r + dr, c + dc
             if Board.in_bounds(nr, nc):
                 yield (nr, nc)
 
     def get(self, rc: Cell) -> Optional[Piece]:
+        # Dict なので dict.get を使う
         return self.grid.get(rc)
 
+    def can_enter(self, rc: Cell, side: Side) -> bool:
+        """
+        side の駒が rc に入れるか？
+        - 空き: True
+        - 敵駒: True（= 捕獲可）
+        - 味方駒: False
+        """
+        p = self.get(rc)
+        return (p is None) or (p.side != side)
+
     def place(self, rc: Cell, piece: Piece) -> bool:
+        # 任意：盤外/重複チェック
+        if not Board.in_bounds(rc): 
+            return False
         if rc in self.grid:
             return False
         self.grid[rc] = piece
@@ -35,21 +59,25 @@ class Board:
         return self.grid.pop(rc, None)
 
     def move(self, src: Cell, dst: Cell) -> Tuple[Optional[Piece], Piece]:
-        """Returns (captured_piece, moved_piece) after applying the move.
-           Raises KeyError if src is empty.
         """
-        moving = self.grid.pop(src)  # KeyError if absent -> バグ検知
+        移動の適用。
+        Returns: (captured_piece, moved_piece)
+        Raises: KeyError if src is empty
+        """
+        moving = self.grid.pop(src)       # 無ければ KeyError → 呼び出し側のバグ検知
         captured = self.grid.pop(dst, None)
         self.grid[dst] = moving
         return captured, moving
 
     def legal_moves_orth(self, src: Cell, player: Side) -> List[Cell]:
-        r, c = src
+        """
+        上下左右1マスの基本移動（盤内 & 味方未占有）。
+        """
         if self.get(src) is None:
             return []
+        r, c = src
         moves: List[Cell] = []
         for nr, nc in self.orth_neighbors(r, c):
-            p = self.get((nr, nc))
-            if p is None or p.side != player:
+            if self.can_enter((nr, nc), player):
                 moves.append((nr, nc))
         return moves

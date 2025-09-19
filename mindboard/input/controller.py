@@ -23,10 +23,13 @@ class Controller:
 
     def handle_event(self, e: pygame.event.Event, screen_set_mode) -> None:
         if e.type == pygame.QUIT:
-            pygame.quit(); raise SystemExit
+            pygame.quit()
+            raise SystemExit
+
         if e.type == pygame.KEYDOWN:
             if e.key == pygame.K_ESCAPE:
-                pygame.quit(); raise SystemExit
+                pygame.quit()
+                raise SystemExit
             elif e.key == pygame.K_r:
                 self.game.start_placement()
             elif e.key == pygame.K_v:
@@ -34,19 +37,21 @@ class Controller:
             elif e.key == pygame.K_SPACE:
                 self.game.viewer_follow_turn()
             elif e.key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4):
-                self.game.on_key({pygame.K_1:1, pygame.K_2:2, pygame.K_3:3, pygame.K_4:4}[e.key])
-            elif e.key == pygame.K_j:
-                # A2 ジャンプ準備トグル（未使用のときのみ）
-                cur = self.game.current
-                if not self.game.a2_jump_used[cur]:
-                    self.game.a2_jump_armed[cur] = not self.game.a2_jump_armed[cur]
+                self.game.on_key({pygame.K_1: 1, pygame.K_2: 2,
+                                  pygame.K_3: 3, pygame.K_4: 4}[e.key])
             elif e.key == pygame.K_F11:
                 self.is_fullscreen = not self.is_fullscreen
                 if self.is_fullscreen:
-                    screen_set_mode((0,0), pygame.FULLSCREEN)
+                    screen_set_mode((0, 0), pygame.FULLSCREEN)
                 else:
-                    from ..ui.renderer import W, H
-                    screen_set_mode((W, H), 0)
+                    from ..config import BOARD_N, CELL_BASE, MARGIN_BASE, SCALE
+                    from ..ui.hud_bottom import SIDEBAR_W
+                    CELL = int(CELL_BASE * SCALE)
+                    MARGIN = int(MARGIN_BASE * SCALE)
+                    board_w = MARGIN * 2 + CELL * BOARD_N
+                    board_h = MARGIN * 2 + CELL * BOARD_N
+                    screen_set_mode((board_w + SIDEBAR_W, board_h), 0)
+
 
         if e.type == pygame.MOUSEBUTTONDOWN:
             pos = e.pos

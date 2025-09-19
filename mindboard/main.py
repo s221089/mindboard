@@ -5,18 +5,26 @@ from .ui.renderer import Renderer, W, H
 from .core.game import Game
 from .input.controller import Controller
 from .ui.menu import MenuScene
+from .ui.hud_bottom import HUDBottom, SIDEBAR_W
+from .config import BOARD_N, CELL_BASE, MARGIN_BASE, SCALE
+from .config import BOARD_N, CELL_BASE, MARGIN_BASE, SCALE  # 盤面幅を自前計算
 
 def main():
     pygame.init()
-    screen = pygame.display.set_mode((W, H))
     pygame.display.set_caption("MindBoard")
     clock = pygame.time.Clock()
+    CELL = int(CELL_BASE * SCALE)
+    MARGIN = int(MARGIN_BASE * SCALE)
+    board_w = MARGIN * 2 + CELL * BOARD_N
+    board_h = MARGIN * 2 + CELL * BOARD_N
+    screen = pygame.display.set_mode((board_w + SIDEBAR_W, board_h))
 
     # --- シーン管理 ---
     scene = "menu"  # "menu" / "game"
     game = None
     renderer = Renderer(screen)
     controller = None
+    hud = None
     menu = MenuScene(
         screen,
         on_start_game=lambda: switch_to_game(),
@@ -24,9 +32,22 @@ def main():
     )
 
     def switch_to_game():
-        nonlocal scene, game, controller
+        nonlocal scene, game, controller, hud
         game = Game()
         controller = Controller(game)
+
+    # --- 盤面幅を自前で計算 ---
+        from .config import BOARD_N, CELL_BASE, MARGIN_BASE, SCALE
+        CELL = int(CELL_BASE * SCALE)
+        MARGIN = int(MARGIN_BASE * SCALE)
+        board_w = MARGIN * 2 + CELL * BOARD_N
+
+    # --- フォントは renderer に無ければ fallback ---
+        font = getattr(renderer, "font", pygame.font.SysFont(None, 18))
+
+    # --- HUD 初期化 ---
+        hud = HUDBottom(game, font, screen.get_width(), screen.get_height(), board_w)
+
         scene = "game"
 
     def switch_to_menu():
@@ -58,6 +79,13 @@ def main():
                     # メニューへ戻す（任意）
                     switch_to_menu()
                     break
+                if hud:
+                    hud.handle_event(e)
                 controller.handle_event(e, pygame.display.set_mode)
             renderer.redraw(game)
+            if hud:
+                hud.draw(screen)
+            pygame.display.flip()
+
+
             clock.tick(FPS)

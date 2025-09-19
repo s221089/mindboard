@@ -1,35 +1,43 @@
-# -*- coding: utf-8 -*-
-from __future__ import annotations
+# mindboard/core/types.py
+from enum import Enum, IntEnum, auto
 from dataclasses import dataclass
-from enum import Enum, IntEnum
 from typing import Tuple
 
-Cell = Tuple[int, int]  # (row, col)
+Cell = Tuple[int, int]
 
-class Side(IntEnum):
-    P1 = 1
-    P2 = 2
+class Side(Enum):
+    P1 = auto()
+    P2 = auto()
 
-class PieceType(str, Enum):
-    A = "A"
-    G = "G"
-
-class PieceKind(str, Enum):
-    A1 = "A1"  # Assassin（凍結無効）
-    A2 = "A2"  # Charger（1回だけ2マス跳躍）
-    G1 = "G1"  # Freeze（相手次ターン凍結）
-    G2 = "G2"  # Liberator（相手の駒1つを恒久公開）
-
-@dataclass
-class Piece:
-    uid: int
-    side: Side
-    ptype: PieceType
-    name: str           # 表示用: "A1","A2","G1","G2"
-    kind: PieceKind     # 能力判定用: PieceKind(name)
+class PieceKind(Enum):
+    A1 = auto()
+    A2 = auto()
+    G1 = auto()
+    G2 = auto()
 
 class Result(IntEnum):
     NONE = -1
-    DRAW = 0
-    P1 = 1
-    P2 = 2
+    P1   = 1
+    P2   = 2
+
+@dataclass(init=False)
+class Piece:
+    uid: int
+    side: Side
+    kind: PieceKind
+    revealed: bool = False
+
+    def __init__(self, uid: int, side: Side, kind: PieceKind, revealed: bool = False, **kwargs):
+        # kwargs で ptype が渡ってきても無視
+        self.uid = uid
+        self.side = side
+        self.kind = kind
+        self.revealed = revealed
+
+    @property
+    def code(self) -> str:
+        return self.kind.name  # "A1","G2" など
+
+    @property
+    def is_attacker(self) -> bool:
+        return self.kind in (PieceKind.A1, PieceKind.A2)
