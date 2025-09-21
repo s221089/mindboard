@@ -66,8 +66,16 @@ def legal_moves(board: Board, src: Cell, side: Side, game=None) -> List[Cell]:
     beh = get_behavior(moving.kind)
     if beh:
         for d in beh.extra_moves(board, src, side, game):
-            if Board.in_bounds(d) and board.can_enter(d, side):
-                if d not in base:
+            if not Board.in_bounds(d):
+                continue
+            if moving.kind == PieceKind.A3:
+                # A3: 味方マスも候補にする（swap）
+                tgt = board.get(d)
+                if tgt is not None and tgt.side == side:
+                    if d not in base:
+                        base.append(d)
+            else:
+                if board.can_enter(d, side) and d not in base:
                     base.append(d)
 
     return base

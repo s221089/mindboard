@@ -64,8 +64,12 @@ class Renderer:
         self.sprites = {
             (1, "A1"): sp("attacker1_blue.png"),
             (1, "A2"): sp("attacker2_blue.png"),
+            (1, "A3"): sp("attacker3_blue.png"),   # ← 追加
+
             (2, "A1"): sp("attacker1_red.png"),
             (2, "A2"): sp("attacker2_red.png"),
+            #(2, "A3"): sp("attacker3_red.png"),    # ← 追加
+
             (1, "G1"): sp("guardian1_blue.png"),
             (1, "G2"): sp("guardian2_blue.png"),
             (2, "G1"): sp("guardian1_red.png"),
@@ -131,13 +135,13 @@ class Renderer:
         banner = self.bigfont.render(msg, True, (255, 255, 255))
         pad = int(8 * SCALE)
         bw, bh = banner.get_width() + pad * 2, banner.get_height() + pad * 2
-        pygame.draw.rect(self.screen, (30, 30, 40, 200), (MARGIN, MARGIN - bh - 6, bw, bh))
+        pygame.draw.rect(self.screen, (30, 30, 40), (MARGIN, MARGIN - bh - 6, bw, bh))
         self.screen.blit(banner, (MARGIN + pad, MARGIN - bh - 6 + pad))
 
     def draw_ui(self, game: Game) -> None:
         if game.phase.name == "place":
             title = self.bigfont.render(
-                f"配置フェーズ  Player {game.current.value}  |  表示視点: P{game.viewer.value}",
+                f"配置フェーズ  Player {game.current.value} ",
                 True,
                 TURN_COLORS[game.current.value],
             )
@@ -154,7 +158,7 @@ class Renderer:
         elif game.phase.name == "play":
             turn_text = (
                 f"ターン {game.move_count+1}/{game.turn_limit_total}  |  "
-                f"Player {game.current.value} の番  |  表示視点: P{game.viewer.value}"
+                f"Player {game.current.value} の番  "
             )
             t = self.bigfont.render(turn_text, True, TURN_COLORS[game.current.value])
             self.screen.blit(t, (MARGIN, 4))
@@ -186,7 +190,7 @@ class Renderer:
 
         # 画面下ヘルプ
         h = self.font.render(
-            "左クリック: 選択/移動 | V:視点 | Space:手番追従 | R:リセット | J:A2ジャンプ | Esc:終了/戻る",
+            "左クリック: 選択/移動 | Esc:終了/戻る",
             True,
             TEXT_COLOR,
         )
@@ -201,4 +205,4 @@ class Renderer:
         self.draw_selection_and_moves(game)
         self.draw_capture_flash(game)
         self.draw_ui(game)
-        pygame.display.flip()
+        

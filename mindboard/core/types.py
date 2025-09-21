@@ -12,6 +12,8 @@ class Side(Enum):
 class PieceKind(Enum):
     A1 = auto()
     A2 = auto()
+    A3 = auto()
+    A4 = auto()
     G1 = auto()
     G2 = auto()
 

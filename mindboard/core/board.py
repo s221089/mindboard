@@ -58,13 +58,18 @@ class Board:
     def remove(self, rc: Cell) -> Optional[Piece]:
         return self.grid.pop(rc, None)
 
-    def move(self, src: Cell, dst: Cell) -> Tuple[Optional[Piece], Piece]:
-        """
-        移動の適用。
-        Returns: (captured_piece, moved_piece)
-        Raises: KeyError if src is empty
-        """
-        moving = self.grid.pop(src)       # 無ければ KeyError → 呼び出し側のバグ検知
+    def move(self, src: Cell, dst: Cell):
+        moving = self.grid.pop(src)
+        dst_piece = self.grid.get(dst)
+
+    # 味方駒がいるマス → swap
+        if dst_piece is not None and dst_piece.side == moving.side:
+            self.grid[dst] = moving
+            self.grid[src] = dst_piece
+            captured = None
+            return captured, moving
+
+    # それ以外は従来どおり
         captured = self.grid.pop(dst, None)
         self.grid[dst] = moving
         return captured, moving

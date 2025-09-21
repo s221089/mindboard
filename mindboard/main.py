@@ -17,7 +17,11 @@ def main():
     MARGIN = int(MARGIN_BASE * SCALE)
     board_w = MARGIN * 2 + CELL * BOARD_N
     board_h = MARGIN * 2 + CELL * BOARD_N
-    screen = pygame.display.set_mode((board_w + SIDEBAR_W, board_h))
+    screen = pygame.display.set_mode(
+        (board_w + SIDEBAR_W, board_h),
+        pygame.DOUBLEBUF | pygame.SCALED,
+        vsync=1  # SDL2/環境が対応していれば有効
+        )
 
     # --- シーン管理 ---
     scene = "menu"  # "menu" / "game"
